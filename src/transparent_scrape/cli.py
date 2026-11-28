@@ -13,6 +13,7 @@ from transparent_scrape.sources import (
     ec_meetings,
     ep_api,
     ep_declarations,
+    ep_dpi,
     ep_meetings,
     epdb,
     howtheyvote,
@@ -201,6 +202,10 @@ def _cmd_ec_meetings_fetch(args: argparse.Namespace) -> None:
     root = _data_root(args)
     path = ec_meetings.fetch_and_parse(args.dataset, root)
     print(f"wrote {path}")
+
+
+def _cmd_ep_declarations_structure(args: argparse.Namespace) -> None:
+    print(json.dumps(ep_dpi.structure_all(_data_root(args) / "parsed"), indent=2))
 
 
 def _cmd_ep_meetings_fetch(args: argparse.Namespace) -> None:
@@ -525,6 +530,9 @@ def main(argv: list[str] | None = None) -> None:
     p_epdf.add_argument("--force", action="store_true")
     p_epdf.add_argument("--no-pdf", action="store_true")
     p_epdf.set_defaults(func=_cmd_ep_declarations_fetch)
+    p_epds = epd_sub.add_parser("structure", help="parse downloaded DPI/DAT text into fields (offline)")
+    p_epds.add_argument("--out", default="data")
+    p_epds.set_defaults(func=_cmd_ep_declarations_structure)
 
     p_ec = sub.add_parser("ec-meetings", help="Commission lobby meetings")
     ec_sub = p_ec.add_subparsers(dest="ec_cmd", required=True)
