@@ -45,7 +45,16 @@ def test_unreadable_text_is_rejected() -> None:
 
 @pytest.mark.parametrize(
     "text,value,cur",
-    [("4 100 EUR", 4100, "EUR"), ("1,500.00 €", 1500, "EUR"), ("2.000 EUR", 2000, "EUR"), ("3500 PLN", 3500, "PLN"), ("no money", None, None)],
+    [
+        ("4 100 EUR", 4100, "EUR"),
+        ("1,500.00 €", 1500, "EUR"),
+        ("2.000 EUR", 2000, "EUR"),
+        ("3500 PLN", 3500, "PLN"),
+        ("no money", None, None),
+        ("Calle de la princesa 2, 28008 2000 EUR monatlich", 2000, "EUR"),
+        ("lektor alates sügis 2023 500 EUR Kord kuus", 500, "EUR"),
+        ("11200 EUR monatlich", 11200, "EUR"),
+    ],
 )
 def test_parse_amount(text, value, cur) -> None:
     v, c, _ = ep_dpi.parse_amount(text)

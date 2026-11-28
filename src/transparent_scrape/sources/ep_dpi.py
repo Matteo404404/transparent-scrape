@@ -39,7 +39,13 @@ _DATE = re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b")
 _DATE_RANGE = re.compile(r"\b(\d{2}/\d{2}/\d{4})\s*-\s*(\d{2}/\d{2}/\d{4})\b")
 _REGISTER_ID = re.compile(r"\b(\d{6,15}-\d{2})\b")
 _CURRENCY = r"EUR|EURO|Euro|euro|eur|€|PLN|zł|CZK|Kč|DKK|SEK|HUF|Ft|RON|lei|BGN|лв"
-_AMOUNT = re.compile(r"(?<![\w/])(\d[\d\s.,']*\d|\d)\s*(" + _CURRENCY + r")(?![\w])\.?")
+# Thousands may be grouped by space, dot, comma or apostrophe, but only in groups of three, so a
+# postcode or year written just before the amount ("28008 2000 EUR") is not absorbed into it.
+_AMOUNT = re.compile(
+    r"(?<![\w/.,])(\d{1,3}(?:[ .,'\xa0]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*("
+    + _CURRENCY
+    + r")(?![\w])\.?"
+)
 _CURRENCY_NORM = {"€": "EUR", "EURO": "EUR", "Euro": "EUR", "euro": "EUR", "eur": "EUR", "zł": "PLN", "Kč": "CZK", "Ft": "HUF", "lei": "RON", "лв": "BGN"}
 
 # Stems of the periodicity words members write, in the EU languages seen in the data.
@@ -66,7 +72,7 @@ def parse_amount(text: str) -> tuple[float | None, str | None, str]:
     m = _AMOUNT.search(text)
     if not m:
         return None, None, ""
-    raw = re.sub(r"[\s']", "", m.group(1))
+    raw = re.sub(r"[\s'\xa0]", "", m.group(1))
     if "," in raw and "." in raw:
         dec = "," if raw.rfind(",") > raw.rfind(".") else "."
         raw = raw.replace("." if dec == "," else ",", "").replace(dec, ".")
