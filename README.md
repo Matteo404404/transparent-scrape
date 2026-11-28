@@ -1,15 +1,10 @@
 # transparent-scrape
 
-**Fetch, parse, store public datasets.** Generic Python toolkit + CLI (`tscrape`).
+A Python toolkit and CLI (`tscrape`) to fetch, parse and store public datasets.
 
-Downloads pages and APIs with retries and rate limits, keeps a predictable `raw/` + `parsed/` tree, exports JSON. No website, no database, no editorial layer.
+It downloads pages and APIs with retries and rate limits, keeps a predictable `raw/` + `parsed/` tree and writes JSON. It has no website, no database and no editorial layer.
 
-**Bundled EU pack:** Parliament register, MEP data, etc. (used by [eu-parl-observatory](https://github.com/Matteo404404/eu-parl-observatory)).  
-**Your project:** import `transparent_scrape.core.*`, add your own modules (housing, markets, news). EU code is optional.
-
-Full guide for non-EU use: **[docs/GENERIC.md](docs/GENERIC.md)**.
-
----
+It ships with an EU pack (Transparency Register, European Parliament MEP data, Commission meetings, europarty funding and more). That pack feeds [eu-parl-observatory](https://github.com/Matteo404404/eu-parl-observatory), whose site is at [matteo404404.github.io/eu-parl-observatory](https://matteo404404.github.io/eu-parl-observatory/). For other domains, import `transparent_scrape.core` and add your own modules; the EU code is optional. See [docs/GENERIC.md](docs/GENERIC.md).
 
 ## Install
 
@@ -25,9 +20,7 @@ pip install -e ".[dev]"
 pip install -e "../transparent-scrape"   # from another repo
 ```
 
-Requires **Python 3.11+**.
-
----
+Requires Python 3.11 or newer.
 
 ## Quick start (any site)
 
@@ -54,12 +47,10 @@ doc = parse_html(html)
 
 Example module: [examples/scrape_listings.py](examples/scrape_listings.py).
 
----
-
 ## Quick start (EU pack)
 
 ```bash
-tscrape run --out data --sources ep,lobby,appf,ec_meetings --no-pdf
+tscrape run --out data --sources ep,lobby,ec_meetings --no-pdf
 tscrape sources list --pack eu
 tscrape audit --out data
 ```
@@ -70,8 +61,6 @@ Point `--out` at another repo's `data/` folder:
 export DATA_ROOT="/path/to/eu-parl-observatory/data"
 tscrape postprocess --out "$DATA_ROOT" --conflict-pdfs
 ```
-
----
 
 ## Source modules (EU pack)
 
@@ -92,8 +81,6 @@ tscrape postprocess --out "$DATA_ROOT" --conflict-pdfs
 
 Full reference: [docs/MODULES.md](docs/MODULES.md).
 
----
-
 ## Core library
 
 | Component | Use for |
@@ -108,8 +95,6 @@ Full reference: [docs/MODULES.md](docs/MODULES.md).
 
 Add a source: [docs/EXTENDING.md](docs/EXTENDING.md) · [docs/GENERIC.md](docs/GENERIC.md).
 
----
-
 ## Output layout
 
 ```text
@@ -121,24 +106,20 @@ data/
 
 [docs/DATA_LAYOUT.md](docs/DATA_LAYOUT.md)
 
----
-
-## What this package does **not** do
+## What this package does not do
 
 - Headless browser (JS-heavy SPAs need Playwright elsewhere)
 - Criminal allegations or editorial scoring (EU observatory adds curation downstream)
 - Guaranteed completeness or a production database
 
----
+Known issue: the APPF spreadsheet URLs in `sources/appf.py` currently return 403 or 404 (checked November 2026), so `tscrape appf fetch` and the `appf` source in `tscrape run` fail until the URLs are updated.
 
 ## Tests
 
 ```bash
-pytest
-pytest -m live   # optional network
+pytest           # offline, uses tests/fixtures
+pytest -m live   # hits real endpoints; can fail when a publisher moves a file
 ```
-
----
 
 ## Documentation
 
@@ -149,8 +130,6 @@ pytest -m live   # optional network
 | [docs/MODULES.md](docs/MODULES.md) | EU module CLI |
 | [docs/DATA_LAYOUT.md](docs/DATA_LAYOUT.md) | File naming |
 | [docs/SOURCES.md](docs/SOURCES.md) | EU official URLs |
-
----
 
 ## License
 
