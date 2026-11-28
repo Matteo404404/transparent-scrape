@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
 
+from transparent_scrape.core.paths import data_relative
 from transparent_scrape.core.config import EP_PDF_BASE, EP_TERM_DEFAULT
 from transparent_scrape.core.http import download
 from transparent_scrape.core.pdf import extract_pdf_text
@@ -138,7 +139,7 @@ def fetch_financial_declarations(
                     entry["pdf_error"] = str(exc)
             if dest.exists():
                 extracted = extract_pdf_text(dest)
-                entry["pdf_path"] = str(dest)
+                entry["pdf_path"] = data_relative(dest)
                 entry["pdf_pages"] = extracted.get("pages")
                 entry["pdf_text"] = extracted.get("text") or ""
                 entry["pdf_error"] = extracted.get("error")

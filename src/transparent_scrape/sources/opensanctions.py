@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from transparent_scrape.core.paths import data_relative
 from transparent_scrape.core.config import OPENSANCTIONS_EU_MEPS_CSV
 from transparent_scrape.core.http import download
 from transparent_scrape.core.storage import save_json, update_manifest
@@ -55,7 +56,7 @@ def parse_targets_csv(path: Path) -> dict[str, Any]:
         "source": "opensanctions",
         "dataset": "eu_meps",
         "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "csv_path": str(path),
+        "csv_path": data_relative(path),
         "total_rows": len(rows),
         "linked_mep_count": len(by_mep_id),
         "by_mep_id": by_mep_id,
@@ -102,7 +103,7 @@ def parse_entities_ftm_jsonl(path: Path) -> dict[str, Any]:
         "source": "opensanctions",
         "dataset": "eu_meps",
         "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "ftm_path": str(path),
+        "ftm_path": data_relative(path),
         "person_count": person_count,
         "linked_mep_count": len(by_mep_id),
         "by_mep_id": by_mep_id,

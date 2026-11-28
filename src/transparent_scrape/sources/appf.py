@@ -8,6 +8,7 @@ from typing import Any
 
 import openpyxl
 
+from transparent_scrape.core.paths import data_relative
 from transparent_scrape.core.http import download
 from transparent_scrape.core.storage import save_json
 
@@ -256,7 +257,7 @@ def parse_parties_xlsx(path: Path, year: int) -> dict[str, Any]:
         "financial_year": year,
         "layout": layout,
         "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "xlsx_path": str(path),
+        "xlsx_path": data_relative(path),
         "summary": summary,
         "party_details": party_sheets,
     }

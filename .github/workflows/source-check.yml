@@ -1,0 +1,19 @@
+name: Source check
+
+# Weekly: does every source still answer at the address the toolkit uses?
+# Reads response headers only. Fails (and so notifies) when a source is gone or moved.
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - run: tscrape sources check

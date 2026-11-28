@@ -268,6 +268,29 @@ def _cmd_audit(args: argparse.Namespace) -> None:
         print(format_audit_report(report))
 
 
+def _cmd_sources_check(args: argparse.Namespace) -> None:
+    import os
+    import sys
+
+    from transparent_scrape.core.source_check import markdown, run_checks
+
+    rows = run_checks()
+    table = markdown(rows)
+    print(table)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("## Source check\n\n" + table + "\n")
+    if any(not r["ok"] or r["moved"] for r in rows):
+        sys.exit(1)
+
+
+def _cmd_paths_fix(args: argparse.Namespace) -> None:
+    from transparent_scrape.core.paths import fix_stored_paths
+
+    print(f"rewrote {fix_stored_paths(_data_root(args) / 'parsed')} stored paths")
+
+
 def _cmd_sources_list(args: argparse.Namespace) -> None:
     specs = list_sources(status=args.status, pack=args.pack)
     for spec in specs:
@@ -648,6 +671,14 @@ def main(argv: list[str] | None = None) -> None:
     )
     p_src_list.add_argument("-v", "--verbose", action="store_true")
     p_src_list.set_defaults(func=_cmd_sources_list)
+    p_src_check = src_sub.add_parser("check", help="check each source still answers (headers only)")
+    p_src_check.set_defaults(func=_cmd_sources_check)
+
+    p_paths = sub.add_parser("paths", help="maintenance of stored file paths")
+    paths_sub = p_paths.add_subparsers(dest="paths_cmd", required=True)
+    p_pf = paths_sub.add_parser("fix", help="make stored *_path values relative to the data folder")
+    p_pf.add_argument("--out", default="data")
+    p_pf.set_defaults(func=_cmd_paths_fix)
 
     args = parser.parse_args(argv)
     args.func(args)
