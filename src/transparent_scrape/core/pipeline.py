@@ -97,7 +97,7 @@ def run_sources(
         results.append(RunResult("integrity_watch", [path], {}))
 
     if "howtheyvote" in sources:
-        print("[tscrape] howtheyvote: downloading roll-call CSV + rebellion stats...")
+        print("[tscrape] howtheyvote: downloading roll-call CSV + current-term turnout and loyalty...")
         path = howtheyvote.fetch_and_parse(parsed_dir, raw_dir, force=not opts.skip_existing)
         print(f"[tscrape] howtheyvote: done → {path.name}")
         results.append(RunResult("howtheyvote", [path], {}))

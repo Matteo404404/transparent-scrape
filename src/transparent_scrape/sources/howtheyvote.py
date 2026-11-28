@@ -1,4 +1,4 @@
-"""HowTheyVote.eu roll-call exports (ODbL) — rebellion stats per MEP."""
+"""HowTheyVote.eu roll-call exports (ODbL): current-term turnout and group loyalty per MEP."""
 
 from __future__ import annotations
 
@@ -18,6 +18,11 @@ from transparent_scrape.core.http import download
 from transparent_scrape.core.storage import save_json, update_manifest
 
 VALID_POSITIONS = frozenset({"FOR", "AGAINST", "ABSTENTION"})
+NON_ATTACHED = "NI"
+# First sitting of the 10th parliamentary term
+TERM_10_START = "2024-07-16"
+# Minimum votes cast to appear in the lowest-loyalty list
+RANKING_MIN_VOTES = 500
 
 
 def _download_gz(url: str, dest: Path, *, force: bool = False) -> Path:
@@ -27,62 +32,88 @@ def _download_gz(url: str, dest: Path, *, force: bool = False) -> Path:
     return download(url, dest)
 
 
-def _group_majority_per_vote(member_votes_path: Path) -> dict[tuple[str, str], str]:
-    """vote_id + group_code -> majority position (FOR/AGAINST/ABSTENTION)."""
+def _vote_dates(votes_path: Path) -> dict[str, str]:
+    """vote_id -> ISO date (YYYY-MM-DD) from votes.csv.gz."""
+    dates: dict[str, str] = {}
+    with gzip.open(votes_path, "rt", encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            vid = (row.get("id") or "").strip()
+            ts = (row.get("timestamp") or "").strip()
+            if vid and ts:
+                dates[vid] = ts[:10]
+    return dates
+
+
+def _group_majority_per_vote(member_votes_path: Path, votes: set[str]) -> dict[tuple[str, str], str]:
+    """(vote_id, group_code) -> majority position among group members who voted.
+
+    A tie between positions gives no majority, so nobody counts as voting against it.
+    """
     buckets: dict[tuple[str, str], Counter[str]] = {}
     with gzip.open(member_votes_path, "rt", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        for row in reader:
-            pos = (row.get("position") or "").strip().upper()
-            if pos not in VALID_POSITIONS:
-                continue
-            key = (row.get("vote_id") or "", row.get("group_code") or "")
-            if not key[0] or not key[1]:
-                continue
-            buckets.setdefault(key, Counter())[pos] += 1
-
-    majority: dict[tuple[str, str], str] = {}
-    for key, counts in buckets.items():
-        if counts:
-            majority[key] = counts.most_common(1)[0][0]
-    return majority
-
-
-def compute_rebellion_stats(member_votes_path: Path) -> dict[str, dict[str, Any]]:
-    majority = _group_majority_per_vote(member_votes_path)
-    stats: dict[str, dict[str, Any]] = {}
-
-    with gzip.open(member_votes_path, "rt", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        for row in reader:
-            mep_id = (row.get("member_id") or "").strip()
+        for row in csv.DictReader(handle):
             vote_id = (row.get("vote_id") or "").strip()
             group = (row.get("group_code") or "").strip()
             pos = (row.get("position") or "").strip().upper()
-            if not mep_id or not vote_id or not group:
+            if vote_id not in votes or not group or group == NON_ATTACHED or pos not in VALID_POSITIONS:
                 continue
+            buckets.setdefault((vote_id, group), Counter())[pos] += 1
 
-            bucket = stats.setdefault(
+    majority: dict[tuple[str, str], str] = {}
+    for key, counts in buckets.items():
+        top = counts.most_common(2)
+        if len(top) == 1 or top[0][1] > top[1][1]:
+            majority[key] = top[0][0]
+    return majority
+
+
+def compute_term_stats(
+    member_votes_path: Path,
+    votes_path: Path,
+    *,
+    since: str = TERM_10_START,
+) -> tuple[dict[str, dict[str, Any]], int]:
+    """Turnout and group loyalty per MEP for roll-call votes on or after `since`.
+
+    turnout: votes cast (for, against, abstain) / roll-call votes the MEP was listed for.
+    group_loyalty: votes with the group majority / votes where the group had a majority.
+    Non-attached members (NI) are not a group, so they get no loyalty figure.
+    """
+    votes = {vid for vid, day in _vote_dates(votes_path).items() if day >= since}
+    majority = _group_majority_per_vote(member_votes_path, votes)
+    stats: dict[str, dict[str, Any]] = {}
+
+    with gzip.open(member_votes_path, "rt", encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            vote_id = (row.get("vote_id") or "").strip()
+            mep_id = (row.get("member_id") or "").strip()
+            group = (row.get("group_code") or "").strip()
+            pos = (row.get("position") or "").strip().upper()
+            if vote_id not in votes or not mep_id:
+                continue
+            b = stats.setdefault(
                 mep_id,
-                {
-                    "rcv_participated": 0,
-                    "rebel_votes": 0,
-                    "group_code": group,
-                },
+                {"votes_cast": 0, "did_not_vote": 0, "with_group": 0, "against_group": 0, "group_code": group},
             )
-            if pos in VALID_POSITIONS:
-                bucket["rcv_participated"] += 1
-                maj = majority.get((vote_id, group))
-                if maj and pos != maj:
-                    bucket["rebel_votes"] += 1
-            bucket["group_code"] = group
+            b["group_code"] = group or b["group_code"]
+            if pos == "DID_NOT_VOTE":
+                b["did_not_vote"] += 1
+                continue
+            if pos not in VALID_POSITIONS:
+                continue
+            b["votes_cast"] += 1
+            maj = majority.get((vote_id, group))
+            if maj:
+                b["with_group" if pos == maj else "against_group"] += 1
 
-    for row in stats.values():
-        part = row["rcv_participated"] or 0
-        rebels = row["rebel_votes"] or 0
-        row["rebel_rate"] = round(rebels / part, 4) if part else None
-
-    return stats
+    for b in stats.values():
+        listed = b["votes_cast"] + b["did_not_vote"]
+        b["turnout"] = round(b["votes_cast"] / listed, 4) if listed else None
+        compared = b["with_group"] + b["against_group"]
+        b["group_loyalty"] = (
+            round(b["with_group"] / compared, 4) if compared and b["group_code"] != NON_ATTACHED else None
+        )
+    return stats, len(votes)
 
 
 def _load_member_names(members_path: Path) -> dict[str, str]:
@@ -101,15 +132,41 @@ def _load_member_names(members_path: Path) -> dict[str, str]:
     return names
 
 
-def _vote_count(votes_path: Path) -> int:
-    if not votes_path.exists():
-        return 0
-    count = 0
-    with gzip.open(votes_path, "rt", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        for _ in reader:
-            count += 1
-    return count
+def build_payload(by_mep: dict[str, dict[str, Any]], names: dict[str, str], vote_count: int) -> dict[str, Any]:
+    ranked = sorted(
+        (
+            {"mep_id": mid, "name": names.get(mid), **row}
+            for mid, row in by_mep.items()
+            if row.get("group_loyalty") is not None and row["votes_cast"] >= RANKING_MIN_VOTES
+        ),
+        key=lambda r: (r["group_loyalty"], -r["votes_cast"]),
+    )
+    return {
+        "source": "howtheyvote",
+        "license": "ODbL-1.0",
+        "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "attribution": "HowTheyVote.eu — https://howtheyvote.eu/about",
+        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "term": 10,
+        "since": TERM_10_START,
+        "vote_count": vote_count,
+        "mep_count": len(by_mep),
+        "ranking_min_votes": RANKING_MIN_VOTES,
+        "by_mep_id": by_mep,
+        "lowest_loyalty": ranked[:25],
+    }
+
+
+def compute_from_raw(parsed_dir: Path, raw_dir: Path) -> Path:
+    """Recompute voting_summary.json from CSVs already in raw/howtheyvote (no download)."""
+    raw_htv = raw_dir / "howtheyvote"
+    by_mep, vote_count = compute_term_stats(raw_htv / "member_votes.csv.gz", raw_htv / "votes.csv.gz")
+    payload = build_payload(by_mep, _load_member_names(raw_htv / "members.csv.gz"), vote_count)
+    out_dir = parsed_dir / "howtheyvote"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = save_json(out_dir / "voting_summary.json", payload)
+    update_manifest(parsed_dir, "howtheyvote", {"mep_count": len(by_mep), "vote_count": vote_count, "since": TERM_10_START})
+    return path
 
 
 def fetch_and_parse(
@@ -123,35 +180,5 @@ def fetch_and_parse(
     members = _download_gz(HTV_MEMBERS_URL, raw_htv / "members.csv.gz", force=force)
     votes = _download_gz(HTV_VOTES_URL, raw_htv / "votes.csv.gz", force=force)
 
-    by_mep = compute_rebellion_stats(member_votes)
-    names = _load_member_names(members)
-
-    ranked = sorted(
-        (
-            {
-                "mep_id": mid,
-                "name": names.get(mid),
-                **row,
-            }
-            for mid, row in by_mep.items()
-        ),
-        key=lambda r: (-(r.get("rebel_votes") or 0), -(r.get("rcv_participated") or 0)),
-    )
-
-    payload = {
-        "source": "howtheyvote",
-        "license": "ODbL-1.0",
-        "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
-        "attribution": "HowTheyVote.eu — https://howtheyvote.eu/about",
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
-        "vote_count": _vote_count(votes),
-        "mep_count": len(by_mep),
-        "by_mep_id": by_mep,
-        "top_rebels": ranked[:25],
-    }
-
-    out_dir = parsed_dir / "howtheyvote"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = save_json(out_dir / "voting_summary.json", payload)
-    update_manifest(parsed_dir, "howtheyvote", {"mep_count": len(by_mep), "vote_count": payload["vote_count"]})
-    return path
+    del member_votes, members, votes  # downloaded into raw_htv; compute reads them there
+    return compute_from_raw(parsed_dir, raw_dir)
