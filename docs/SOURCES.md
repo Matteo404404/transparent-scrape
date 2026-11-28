@@ -95,7 +95,7 @@ Status probe only until stable bulk access is implemented.
 
 - Raw files remain under the **terms of the publishing institution**.
 - This project's MIT license applies to **code**, not to EU XML/PDF content.
-- Set an honest User-Agent (default `transparency-archive/…`, no personal details) and respect rate limits.
+- Set an honest User-Agent (default `transparent-scrape/…` with a link to this repository) and respect rate limits.
 - Do not use this toolkit to circumvent access controls or bulk-scrape non-public systems.
 
 ---
