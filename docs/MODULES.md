@@ -215,3 +215,26 @@ run_sources(
 ```
 
 Individual modules are importable, e.g. `from transparent_scrape.sources import lobby_register`.
+
+
+---
+
+## Offline parsing and maintenance commands
+
+| Command | What it does |
+|--|--|
+| `tscrape ep-declarations structure --out data` | Reads the DPI and DAT PDF text already downloaded and writes `parsed/declarations/structured/{mep_id}.json`: sections (A)-(G) of the latest readable declaration of private interests (items with amount, currency, period and the exact source line) and every event-attendance declaration (dates, register ids). Sections and items are found by letter and number, so one rule set covers all languages. |
+| `tscrape ep-meetings import FOLDER --out data` | Parses meeting pages saved by hand; MEP id from the page or the file name. |
+| `tscrape appf import FILE --year YYYY --out data` | Parses an APPF spreadsheet downloaded by hand. |
+| `tscrape paths fix --out data` | Rewrites absolute `*_path` values in parsed JSON to paths relative to the data folder. New files are written that way already. |
+| `tscrape sources check` | Reads only the response headers of each source and reports failures and moves; run weekly by `.github/workflows/source-check.yml`. Sources known to refuse scripted requests accept 403 as expected. |
+
+## HTTP rules (`core.http`)
+
+- Retries only on 429 and 5xx, waiting the server's Retry-After (at most 120 s) or 1, 2, 4 s; any other 4xx fails at once.
+- `download()` keeps the ETag and Last-Modified of each file in `<file>.http.json` and sends them back, so an unchanged file is not downloaded again.
+- Files are written to `<file>.part` and renamed when complete.
+
+## Topic tags (`core.tags`)
+
+`tag_evidence(fields)` returns, per tag, the field, the matched words and an excerpt. Rules run on name, acronym, goals and followed EU files only, use phrases rather than short words, exclude known false friends, and contain no terms about religion or origin. `lobby_register` stores the result as `tag_evidence` on each organisation.
