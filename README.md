@@ -71,10 +71,11 @@ tscrape postprocess --out "$DATA_ROOT" --conflict-pdfs
 | `wmm` | `tscrape wmm batch` | Where's My MEP profiles |
 | `meps_declarations` | `tscrape declarations …` | Conflict-of-interest dossier API + PDFs |
 | `ep_declarations` | `tscrape ep-declarations …` | Financial declaration PDFs |
+| `ep_meetings` | `tscrape ep-meetings fetch` | MEP meetings with interest representatives (EP pages, resumable) |
 | `ec_meetings` | `tscrape ec-meetings fetch` | Commission lobby meeting logs |
 | `appf` | `tscrape appf fetch` | Europarty funding (APPF) |
 | `opensanctions` | `tscrape opensanctions fetch` | OpenSanctions `eu_meps` bulk |
-| `howtheyvote` | `tscrape howtheyvote fetch` | Roll-call rebellion stats (ODbL) |
+| `howtheyvote` | `tscrape howtheyvote fetch` | Current-term turnout and group loyalty (ODbL) |
 | `parltrack` | `tscrape parltrack status`, `tscrape parltrack meps` | MEP index + dump freshness (ODbL) |
 | `epdb` | `tscrape epdb status` | Council/EP vote API probe |
 | `integrity_watch` | `tscrape integrity-watch status` | Integrity Watch datahub probe |
@@ -112,7 +113,7 @@ data/
 - Criminal allegations or editorial scoring (EU observatory adds curation downstream)
 - Guaranteed completeness or a production database
 
-Known issue: the APPF spreadsheet URLs in `sources/appf.py` currently return 403 or 404 (checked November 2026), so `tscrape appf fetch` and the `appf` source in `tscrape run` fail until the URLs are updated.
+Known issues (checked 2026-11-28): the APPF files moved and `sources/appf.py` now uses the new paths (2025 and 2026 added, their table layout not yet parsed), but the APPF CDN and the EP MEP pages answer HTTP 403 to non-browser clients. `tscrape appf fetch` and `tscrape ep-meetings fetch` stop with that error; the toolkit does not disguise its client.
 
 ## Tests
 

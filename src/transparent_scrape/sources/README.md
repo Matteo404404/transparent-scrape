@@ -16,6 +16,7 @@ One Python file per public dataset. Each module should:
 | `wmm.py` | Where's My MEP |
 | `meps_declarations.py` | EP conflict-of-interest declarations |
 | `ep_declarations.py` | EP financial interest PDFs |
+| `ep_meetings.py` | EP MEP pages: declared meetings with interest representatives |
 | `ec_meetings.py` | European Commission meeting logs |
 | `appf.py` | Europarty funding (APPF) |
 | `opensanctions.py` | OpenSanctions eu_meps |

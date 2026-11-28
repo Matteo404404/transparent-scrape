@@ -26,7 +26,7 @@ Fetches term roster, then optional per-MEP enrichment (group, country, committee
 | **Raw** | `raw/lobby_organisations.xml`, `raw/lobby_accredited.xml` |
 | **Parsed** | `parsed/lobby/organizations.json`, `parsed/lobby/accredited.json` |
 
-Applies `core.tags` keyword classification on declared goals/interests.
+Applies `core.tags` keyword classification on declared goals/interests. Each organisation also gets a `finance` block from the latest closed financial year (lobbying costs, total budget, revenue, EU grants, funding sources, contributions, clients, intermediaries; amounts as `{"min", "max"}` in EUR, equal when exact) and `staff_persons`, `staff_fte`, `member_of`, `has_members`, `intergroups`, `registration_date`, `last_update`. All self-declared.
 
 ---
 
@@ -64,6 +64,19 @@ Outside activities, meetings, income bands. Rate-limited (~1 req/s).
 | **Parsed** | `parsed/declarations/financial/{mep_id}.json` |
 
 Largest disk footprint (~1.4 GB for full term). Use `--no-pdf` to skip in `tscrape run`.
+
+---
+
+## `ep_meetings` — MEP meetings with interest representatives
+
+| | |
+|--|--|
+| **CLI** | `tscrape ep-meetings fetch [--limit N] [--ids a,b] [--force]` |
+| **URL** | `https://www.europarl.europa.eu/meps/standalone-views/en/loadmore-meetings?meetingType=PAST&memberId={id}&termId=10&page={n}&pageSize=10` |
+| **Raw** | `raw/ep_meetings/{mep_id}/p{n}.html` |
+| **Parsed** | `parsed/ep_meetings/{mep_id}.json` |
+
+Date, title, location, capacity, procedure references, committees and attendees, with the register id when the EP page links one. ~1 request/s, resumable (collected MEPs and saved pages are skipped), stops after 3 errors in a row. On 2026-11-28 the EP CDN answered HTTP 403 to this client, so nothing is collected yet.
 
 ---
 
@@ -123,7 +136,7 @@ Checks datahub availability; full ingest when API is stable.
 | **Raw** | `raw/howtheyvote/*.csv.gz` |
 | **Parsed** | `parsed/howtheyvote/voting_summary.json` |
 
-Per-MEP rebellion counts (% votes against group majority). Used by eu-parl-observatory analytics.
+Current-term (since 2024-07-16) turnout and group loyalty per MEP. Turnout = votes cast / roll-call votes listed; group loyalty = votes with the group majority / votes where the group had one (ties give no majority). Non-attached (NI) members get no loyalty. `lowest_loyalty` lists MEPs with at least 500 votes cast. With CSVs already in `raw/howtheyvote/`, `fetch` recomputes without downloading.
 
 ---
 

@@ -55,7 +55,18 @@ Dataset id `2429` is the default in this package.
 
 ## Authority for European Political Parties and Foundations (APPF)
 
-Public XLSX/JSON exports per financial year (party contributions and donations).
+Public XLSX/JSON exports per financial year (party contributions and donations), listed at https://www.appf.europa.eu/en/donations-and-contributions. In 2026 the files moved to `https://www.appf.europa.eu/telastatic/cmsdata/…`; 2025 and 2026 are "donations table" files. On 2026-11-28 the APPF CDN answered HTTP 403 to non-browser clients.
+
+---
+
+## European Parliament MEP pages: declared meetings
+
+| Item | URL |
+|------|-----|
+| Page | `https://www.europarl.europa.eu/meps/en/{id}/{NAME}/meetings/past` |
+| Paged list | `https://www.europarl.europa.eu/meps/standalone-views/en/loadmore-meetings?meetingType=PAST&memberId={id}&termId=10&page={n}&pageSize=10` |
+
+On 2026-11-28 the EP CDN answered HTTP 403 to non-browser clients on these pages.
 
 ---
 
@@ -84,7 +95,7 @@ Status probe only until stable bulk access is implemented.
 
 - Raw files remain under the **terms of the publishing institution**.
 - This project's MIT license applies to **code**, not to EU XML/PDF content.
-- Set an honest User-Agent (`transparent-scrape/…`) and respect rate limits.
+- Set an honest User-Agent (default `transparency-archive/…`, no personal details) and respect rate limits.
 - Do not use this toolkit to circumvent access controls or bulk-scrape non-public systems.
 
 ---
