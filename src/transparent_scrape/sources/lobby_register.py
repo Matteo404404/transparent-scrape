@@ -12,7 +12,7 @@ from lxml import etree
 from transparent_scrape.core.config import LOBBY_ACCRED_XML, LOBBY_ORG_XML
 from transparent_scrape.core.http import download
 from transparent_scrape.core.storage import save_json, update_manifest
-from transparent_scrape.core.tags import tag_text
+from transparent_scrape.core.tags import tag_evidence
 
 ORG_FILENAME = "lobby_organisations.xml"
 ACCRED_FILENAME = "lobby_accredited.xml"
@@ -206,7 +206,8 @@ def parse_organizations(xml_path: Path) -> Iterator[dict]:
                 legislative = _text(c)[:2000]
                 break
 
-        tags = tag_text(name, acronym, goals, legislative, " ".join(interests), category)
+        evidence = tag_evidence({"name": name, "acronym": acronym, "goals": goals, "legislative": legislative})
+        tags = sorted(evidence)
 
         yield {
             "register_id": reg_id,
@@ -219,6 +220,7 @@ def parse_organizations(xml_path: Path) -> Iterator[dict]:
             "ep_accredited": ep_acc,
             "budget_max_eur": _budget_max(ir),
             "tags": tags,
+            "tag_evidence": evidence,
             "finance": parse_finance(ir),
             **parse_profile_extras(ir),
             "register_url": (
