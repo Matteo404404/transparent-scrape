@@ -162,6 +162,9 @@ def compute_from_raw(parsed_dir: Path, raw_dir: Path) -> Path:
     raw_htv = raw_dir / "howtheyvote"
     by_mep, vote_count = compute_term_stats(raw_htv / "member_votes.csv.gz", raw_htv / "votes.csv.gz")
     payload = build_payload(by_mep, _load_member_names(raw_htv / "members.csv.gz"), vote_count)
+    # date of the downloaded CSV, not of this computation
+    mtime = (raw_htv / "member_votes.csv.gz").stat().st_mtime
+    payload["fetched_at"] = datetime.fromtimestamp(mtime, timezone.utc).isoformat()
     out_dir = parsed_dir / "howtheyvote"
     out_dir.mkdir(parents=True, exist_ok=True)
     path = save_json(out_dir / "voting_summary.json", payload)
