@@ -71,6 +71,7 @@ tscrape postprocess --out "$DATA_ROOT" --conflict-pdfs
 | `wmm` | `tscrape wmm batch` | Where's My MEP profiles |
 | `meps_declarations` | `tscrape declarations …` | Conflict-of-interest dossier API + PDFs |
 | `ep_declarations` | `tscrape ep-declarations …` | Financial declaration PDFs |
+| `ep_dpi` | `tscrape ep-declarations structure` | Private-interest and event declarations into fields (offline) |
 | `ep_meetings` | `tscrape ep-meetings fetch` | MEP meetings with interest representatives (EP pages, resumable) |
 | `ec_meetings` | `tscrape ec-meetings fetch` | Commission lobby meeting logs |
 | `appf` | `tscrape appf fetch` | Europarty funding (APPF) |
@@ -113,7 +114,7 @@ data/
 - Criminal allegations or editorial scoring (EU observatory adds curation downstream)
 - Guaranteed completeness or a production database
 
-Known issues (checked 2026-11-28): the APPF files moved and `sources/appf.py` now uses the new paths (2025 and 2026 added, their table layout not yet parsed), but the APPF CDN and the EP MEP pages answer HTTP 403 to non-browser clients. `tscrape appf fetch` and `tscrape ep-meetings fetch` stop with that error; the toolkit does not disguise its client.
+Known issues (checked 2026-11-28): the APPF files and the EP MEP pages answer HTTP 403 to scripted requests. `tscrape appf fetch` and `tscrape ep-meetings fetch` stop with that error; files saved by hand can be read with `tscrape appf import` and `tscrape ep-meetings import`. `tscrape sources check` (weekly in CI) reports sources that fail or move.
 
 ## Tests
 
