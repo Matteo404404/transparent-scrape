@@ -35,6 +35,22 @@ def test_batch_resumes_from_saved_pages(tmp_path: Path, monkeypatch) -> None:
     assert again["skipped"] == 1 and again["fetched_now"] == 0
 
 
+def test_import_saved_pages(tmp_path: Path) -> None:
+    saved = tmp_path / "saved"
+    saved.mkdir()
+    page = FIXTURE.read_text(encoding="utf-8")
+    (saved / "101039_page1.html").write_text(page, encoding="utf-8")
+    (saved / "copy.html").write_text(page.replace("<body>", '<body data-x="memberId=101039">'), encoding="utf-8")
+    (saved / "unknown.html").write_text(page, encoding="utf-8")
+    meta = ep_meetings.import_saved(saved, tmp_path / "parsed")
+    assert meta == {"imported_meps": 1, "skipped_files": ["unknown.html"]}
+    import json
+
+    out = json.loads((tmp_path / "parsed" / "ep_meetings" / "101039.json").read_text(encoding="utf-8"))
+    assert out["meeting_count"] == 2  # same meetings in two files are kept once
+    assert sorted(out["imported_from"]) == ["101039_page1.html", "copy.html"]
+
+
 def test_batch_stops_after_refusals(tmp_path: Path, monkeypatch) -> None:
     calls = []
 

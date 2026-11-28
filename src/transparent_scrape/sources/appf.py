@@ -270,6 +270,17 @@ def fetch_and_parse_parties(year: int, out_dir: Path, *, url: str | None = None)
     return json_path
 
 
+def import_file(path: Path, year: int, parsed_dir: Path) -> Path:
+    """Parse an APPF spreadsheet downloaded by hand (the APPF site refuses scripted downloads)."""
+    payload = parse_parties_xlsx(path, year)
+    payload["imported_from"] = path.name
+    out = save_json(parsed_dir / "appf" / f"parties_{year}.json", payload)
+    from transparent_scrape.core.storage import update_manifest
+
+    update_manifest(parsed_dir, "appf_import", {"year": year, "file": path.name})
+    return out
+
+
 def fetch_and_parse_years(
     years: list[int],
     raw_dir: Path,

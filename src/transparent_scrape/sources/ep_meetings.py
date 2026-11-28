@@ -131,6 +131,40 @@ def mep_payload(mep_id: str, meetings: list[dict[str, Any]], term: int) -> dict[
     }
 
 
+_MEMBER_IN_PAGE = re.compile(r"(?:memberId=|/meps/en/)(\d{3,7})\b")
+
+
+def import_saved(folder: Path, parsed_dir: Path, *, term: int = 10) -> dict[str, Any]:
+    """Parse meeting pages saved by hand (browser "Save page", or the paged standalone views).
+
+    The MEP id is taken from the page (memberId=... or /meps/en/{id}/) or else from a number
+    at the start of the file name. Meetings from several files of one MEP are merged; the
+    same meeting saved twice is kept once. Files without an id are reported, not guessed.
+    """
+    by_mep: dict[str, dict[str, Any]] = {}
+    skipped: list[str] = []
+    for path in sorted(folder.glob("*.htm*")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        m = _MEMBER_IN_PAGE.search(text) or re.match(r"(\d{3,7})(?!\d)", path.name)
+        if not m:
+            skipped.append(path.name)
+            continue
+        bucket = by_mep.setdefault(m.group(1), {"meetings": {}, "files": []})
+        bucket["files"].append(path.name)
+        for row in parse_meetings_html(text):
+            key = (row["date"], row["title"], tuple(a["name"] for a in row["attendees"]))
+            bucket["meetings"].setdefault(key, row)
+    out_dir = parsed_dir / "ep_meetings"
+    for mep_id, bucket in by_mep.items():
+        meetings = sorted(bucket["meetings"].values(), key=lambda r: r.get("date") or "", reverse=True)
+        payload = mep_payload(mep_id, meetings, term)
+        payload["imported_from"] = bucket["files"]
+        save_json(out_dir / f"{mep_id}.json", payload)
+    meta = {"imported_meps": len(by_mep), "skipped_files": skipped}
+    update_manifest(parsed_dir, "ep_meetings_import", {"imported_meps": len(by_mep), "skipped_files": len(skipped)})
+    return meta
+
+
 def fetch_batch(
     parsed_dir: Path,
     raw_dir: Path,

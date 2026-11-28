@@ -208,6 +208,14 @@ def _cmd_ep_declarations_structure(args: argparse.Namespace) -> None:
     print(json.dumps(ep_dpi.structure_all(_data_root(args) / "parsed"), indent=2))
 
 
+def _cmd_ep_meetings_import(args: argparse.Namespace) -> None:
+    print(json.dumps(ep_meetings.import_saved(Path(args.folder), _data_root(args) / "parsed", term=args.term), indent=2))
+
+
+def _cmd_appf_import(args: argparse.Namespace) -> None:
+    print(f"wrote {appf.import_file(Path(args.file), args.year, _data_root(args) / 'parsed')}")
+
+
 def _cmd_ep_meetings_fetch(args: argparse.Namespace) -> None:
     root = _data_root(args)
     ids = [i.strip() for i in args.ids.split(",") if i.strip()] if args.ids else None
@@ -465,6 +473,11 @@ def main(argv: list[str] | None = None) -> None:
     p_af.add_argument("--parse", action="store_true", default=True)
     p_af.add_argument("--no-parse", action="store_false", dest="parse")
     p_af.set_defaults(func=_cmd_appf_fetch)
+    p_ai = appf_sub.add_parser("import", help="parse an APPF spreadsheet downloaded by hand")
+    p_ai.add_argument("file")
+    p_ai.add_argument("--year", type=int, required=True)
+    p_ai.add_argument("--out", default="data")
+    p_ai.set_defaults(func=_cmd_appf_import)
 
     p_os = sub.add_parser("opensanctions", help="OpenSanctions eu_meps bulk")
     os_sub = p_os.add_subparsers(dest="os_cmd", required=True)
@@ -550,6 +563,11 @@ def main(argv: list[str] | None = None) -> None:
     p_epmf.add_argument("--ids", default=None, help="comma-separated EP MEP ids")
     p_epmf.add_argument("--force", action="store_true", help="refetch MEPs already collected")
     p_epmf.set_defaults(func=_cmd_ep_meetings_fetch)
+    p_epmi = epm_sub.add_parser("import", help="parse meeting pages saved by hand into parsed/ep_meetings/")
+    p_epmi.add_argument("folder", help="folder with saved .html pages")
+    p_epmi.add_argument("--out", default="data")
+    p_epmi.add_argument("--term", type=int, default=10)
+    p_epmi.set_defaults(func=_cmd_ep_meetings_import)
 
     p_run = sub.add_parser("run", help="run configured sources")
     p_run.add_argument("--out", default="data")

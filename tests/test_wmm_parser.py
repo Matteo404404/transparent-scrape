@@ -54,6 +54,15 @@ def test_parse_appf_parties_xlsx() -> None:
     assert "EPP" in payload["party_details"]
 
 
+def test_appf_import_hand_downloaded_file(tmp_path) -> None:
+    out = appf.import_file(FIXTURES / "appf_2024_parties.xlsx", 2024, tmp_path)
+    import json
+
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["financial_year"] == 2024 and data["imported_from"] == "appf_2024_parties.xlsx"
+    assert data["summary"]
+
+
 def test_appf_urls_use_moved_path() -> None:
     for year in (2020, 2021, 2022, 2023, 2024, 2025, 2026):
         assert appf.parties_xlsx_url(year).startswith("https://www.appf.europa.eu/telastatic/cmsdata/")
