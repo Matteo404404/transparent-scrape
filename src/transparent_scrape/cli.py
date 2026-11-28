@@ -13,6 +13,7 @@ from transparent_scrape.sources import (
     ec_meetings,
     ep_api,
     ep_declarations,
+    ep_meetings,
     epdb,
     howtheyvote,
     integrity_watch,
@@ -200,6 +201,21 @@ def _cmd_ec_meetings_fetch(args: argparse.Namespace) -> None:
     root = _data_root(args)
     path = ec_meetings.fetch_and_parse(args.dataset, root)
     print(f"wrote {path}")
+
+
+def _cmd_ep_meetings_fetch(args: argparse.Namespace) -> None:
+    root = _data_root(args)
+    ids = [i.strip() for i in args.ids.split(",") if i.strip()] if args.ids else None
+    result = ep_meetings.fetch_batch(
+        root / "parsed",
+        root / "raw",
+        term=args.term,
+        limit=args.limit,
+        mep_ids=ids,
+        skip_existing=not args.force,
+    )
+    result.pop("error_list", None)
+    print(json.dumps(result, indent=2))
 
 
 def _cmd_get(args: argparse.Namespace) -> None:
@@ -516,6 +532,16 @@ def main(argv: list[str] | None = None) -> None:
     p_ecf.add_argument("--out", default="data")
     p_ecf.add_argument("--dataset", default="2429")
     p_ecf.set_defaults(func=_cmd_ec_meetings_fetch)
+
+    p_epm = sub.add_parser("ep-meetings", help="MEP meetings with interest representatives (EP pages)")
+    epm_sub = p_epm.add_subparsers(dest="epm_cmd", required=True)
+    p_epmf = epm_sub.add_parser("fetch", help="resumable; MEPs already collected are skipped")
+    p_epmf.add_argument("--out", default="data")
+    p_epmf.add_argument("--term", type=int, default=10)
+    p_epmf.add_argument("--limit", type=int, default=None, help="stop after N MEPs fetched")
+    p_epmf.add_argument("--ids", default=None, help="comma-separated EP MEP ids")
+    p_epmf.add_argument("--force", action="store_true", help="refetch MEPs already collected")
+    p_epmf.set_defaults(func=_cmd_ep_meetings_fetch)
 
     p_run = sub.add_parser("run", help="run configured sources")
     p_run.add_argument("--out", default="data")

@@ -11,6 +11,7 @@ from transparent_scrape.sources import (
     ec_meetings,
     ep_api,
     ep_declarations,
+    ep_meetings,
     epdb,
     howtheyvote,
     integrity_watch,
@@ -149,6 +150,12 @@ def run_sources(
         )
         print(f"[tscrape] ep_declarations: done, {count} meps")
         results.append(RunResult("ep_declarations", [], {"count": count}))
+
+    if "ep_meetings" in sources:
+        print("[tscrape] ep_meetings: MEP meeting pages (~1 req/s, resumable)...")
+        stats = ep_meetings.fetch_batch(parsed_dir, raw_dir, term=opts.term, skip_existing=opts.skip_existing)
+        print(f"[tscrape] ep_meetings: {stats['meps_collected']}/{stats['meps_in_roster']} MEPs collected")
+        results.append(RunResult("ep_meetings", [], stats))
 
     if "wmm" in sources and opts.wmm_batch:
         print("[tscrape] wmm: batch fetch (prints every 10 meps, ~1 req/s)...")

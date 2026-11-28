@@ -46,6 +46,13 @@ SOURCE_REGISTRY: tuple[SourceSpec, ...] = (
         status="heavy",
     ),
     SourceSpec(
+        "ep_meetings",
+        "MEP meetings with interest representatives",
+        "tscrape ep-meetings fetch",
+        ("ep_meetings/*.json",),
+        status="heavy",
+    ),
+    SourceSpec(
         "ec_meetings",
         "Commission lobby meetings",
         "tscrape ec-meetings fetch --dataset 2429",
