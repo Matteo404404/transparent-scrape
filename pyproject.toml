@@ -59,6 +59,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-m 'not live'"
 markers = ["live: network integration tests"]
 
 [tool.ruff]

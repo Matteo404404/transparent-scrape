@@ -96,13 +96,13 @@ def test_patch_appf_links_local() -> None:
         assert data["appf_abbreviation"] == "EPP"
 
 
-def test_parse_legacy_appf_2021() -> None:
+@pytest.mark.live
+def test_parse_legacy_appf_2021(tmp_path: Path) -> None:
     import httpx
 
-    dest = Path("/tmp/appf2021_test.xlsx")
-    if not dest.exists():
-        url = appf.PARTIES_XLSX_URLS[2021]
-        dest.write_bytes(httpx.get(url, follow_redirects=True, timeout=60).content)
+    dest = tmp_path / "appf2021.xlsx"
+    url = appf.PARTIES_XLSX_URLS[2021]
+    dest.write_bytes(httpx.get(url, follow_redirects=True, timeout=60).content)
     payload = appf.parse_parties_xlsx(dest, 2021)
     assert payload["layout"] == "legacy_eupp"
     assert len(payload["summary"]) >= 8
