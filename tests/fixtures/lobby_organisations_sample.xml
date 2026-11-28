@@ -1,0 +1,78 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<ListOfIRPublicDetail xmlns="http://intragate.ec.europa.eu/transparencyregister/odp">
+  <metaData xmlns=""><exportDate>2026-11-27T21:00:00.039+00:00</exportDate><numberOfIR>3</numberOfIR></metaData>
+  <resultList xmlns="">
+    <interestRepresentative>
+      <identificationCode>111111111111-01</identificationCode>
+      <registrationDate>2023-02-17T15:08:28.574+00:00</registrationDate>
+      <lastUpdateDate>2026-04-29T07:08:51.024+00:00</lastUpdateDate>
+      <name><originalName>Example Environmental Network</originalName></name>
+      <registrationCategory>Non-governmental organisations, platforms and networks and similar</registrationCategory>
+      <headOffice><country>CZECH REPUBLIC</country></headOffice>
+      <goals>Protect nature.</goals>
+      <interOrUnofficalGroupings>N/A</interOrUnofficalGroupings>
+      <members><members10Percent>8</members10Percent><members>8.0</members><membersFTE>0.800000011920929</membersFTE></members>
+      <EPAccreditedNumber>0</EPAccreditedNumber>
+      <structure type="Structure">
+        <isMemberOf>European Environmental Bureau</isMemberOf>
+        <organisationMembers>N/A</organisationMembers>
+      </structure>
+      <financialData>
+        <newOrganisation>false</newOrganisation>
+        <closedYear type="ClosedYearNGOFinancialInformation">
+          <startDate>2024-01-01</startDate>
+          <endDate>2024-12-01</endDate>
+          <fundingSources>
+            <fundingSource><source>Donations</source></fundingSource>
+            <fundingSource><source>EU funding</source></fundingSource>
+          </fundingSources>
+          <contributions>
+            <contributor><name>Foundations</name><amount type="AbsoluteCost" currency="€"><absoluteCost>58586</absoluteCost></amount></contributor>
+          </contributions>
+          <totalBudget type="AbsoluteCost" currency="€"><absoluteCost>1260031</absoluteCost></totalBudget>
+          <grants>
+            <grant><source>EU LIFE</source><amount type="AbsoluteCost" currency="€"><absoluteCost>82484</absoluteCost></amount></grant>
+            <grant><source>EU AID</source><amount type="AbsoluteCost" currency="€"><absoluteCost>56299</absoluteCost></amount></grant>
+          </grants>
+        </closedYear>
+      </financialData>
+    </interestRepresentative>
+    <interestRepresentative>
+      <identificationCode>222222222222-02</identificationCode>
+      <name><originalName>Example Public Policy</originalName></name>
+      <registrationCategory>Professional consultancies</registrationCategory>
+      <headOffice><country>GERMANY</country></headOffice>
+      <members><members>8.0</members><membersFTE>2.200000047683716</membersFTE></members>
+      <financialData>
+        <closedYear type="ClosedYearClientFinancialInformation">
+          <startDate>2024-01-01</startDate>
+          <endDate>2024-12-01</endDate>
+          <clients>
+            <client><name>Client One</name><revenue type="CostRange" currency="€"><range><max>10000</max></range></revenue><proposal>Ecodesign</proposal></client>
+            <client><name>Client Two</name><revenue type="CostRange" currency="€"><range><min>50000</min><max>99999</max></range></revenue></client>
+          </clients>
+          <totalAnnualRevenue type="CostRange" currency="€"><range><min>60000</min><max>199999</max></range></totalAnnualRevenue>
+          <grants/>
+        </closedYear>
+      </financialData>
+    </interestRepresentative>
+    <interestRepresentative>
+      <identificationCode>333333333333-03</identificationCode>
+      <name><originalName>Example Industry Association</originalName></name>
+      <registrationCategory>Trade and business associations</registrationCategory>
+      <headOffice><country>BELGIUM</country></headOffice>
+      <interOrUnofficalGroupings>Intergroup on Example Affairs</interOrUnofficalGroupings>
+      <financialData>
+        <closedYear type="ClosedYearIntermediaryFinancialInformation">
+          <startDate>2025-01-01</startDate>
+          <endDate>2025-12-01</endDate>
+          <intermediaries>
+            <intermediary><name>Example Public Policy</name><representationCosts type="CostRange" currency="€"><range><min>10000</min><max>24999</max></range></representationCosts></intermediary>
+          </intermediaries>
+          <costs type="CostRange" currency="€"><range><min>100000</min><max>199999</max></range></costs>
+          <grants/>
+        </closedYear>
+      </financialData>
+    </interestRepresentative>
+  </resultList>
+</ListOfIRPublicDetail>

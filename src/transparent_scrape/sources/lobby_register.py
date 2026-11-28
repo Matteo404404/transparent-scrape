@@ -51,6 +51,110 @@ def _budget_max(ir: etree._Element) -> int | None:
     return None
 
 
+_KIND = {
+    "ClosedYearIntermediaryFinancialInformation": "own_interests",
+    "ClosedYearNGOFinancialInformation": "non_commercial",
+    "ClosedYearClientFinancialInformation": "consultancy",
+}
+
+
+def _kid(parent: etree._Element | None, name: str) -> etree._Element | None:
+    if parent is None:
+        return None
+    for c in parent:
+        if isinstance(c.tag, str) and _local(c.tag) == name:
+            return c
+    return None
+
+
+def _kids(parent: etree._Element | None, name: str) -> list[etree._Element]:
+    if parent is None:
+        return []
+    return [c for c in parent if isinstance(c.tag, str) and _local(c.tag) == name]
+
+
+def _int(text: str | None) -> int | None:
+    try:
+        return int(round(float((text or "").replace(",", "").strip())))
+    except ValueError:
+        return None
+
+
+def _amount(el: etree._Element | None) -> dict[str, int | None] | None:
+    """Exact figure or declared range in EUR, as {"min", "max"} (equal when exact)."""
+    if el is None:
+        return None
+    exact = _int(_text(_kid(el, "absoluteCost")))
+    if exact is not None:
+        return {"min": exact, "max": exact}
+    rng = _kid(el, "range")
+    lo, hi = _int(_text(_kid(rng, "min"))), _int(_text(_kid(rng, "max")))
+    if lo is None and hi is None:
+        return None
+    return {"min": lo, "max": hi}
+
+
+def _named_amounts(parent: etree._Element | None, item: str, label: str, amount_tag: str) -> list[dict]:
+    rows = []
+    for node in _kids(parent, item):
+        name = _text(_kid(node, label))
+        if name:
+            rows.append({"name": name, "amount_eur": _amount(_kid(node, amount_tag))})
+    return rows
+
+
+def parse_finance(ir: etree._Element) -> dict | None:
+    """Closed-year money fields from <financialData>, all self-declared by the organisation."""
+    closed = _kid(_kid(ir, "financialData"), "closedYear")
+    if closed is None or len(closed) == 0:  # new organisations publish an empty <closedYear/>
+        return None
+    grants = _named_amounts(_kid(closed, "grants"), "grant", "source", "amount")
+    out = {
+        "kind": _KIND.get(closed.get("type") or "", "other"),
+        "period_start": _text(_kid(closed, "startDate")) or None,
+        "period_end": _text(_kid(closed, "endDate")) or None,
+        "lobby_costs_eur": _amount(_kid(closed, "costs")),
+        "total_budget_eur": _amount(_kid(closed, "totalBudget")),
+        "revenue_eur": _amount(_kid(closed, "totalAnnualRevenue")),
+        "eu_grants": grants,
+        "eu_grants_total_eur": sum((g["amount_eur"] or {}).get("max") or 0 for g in grants) or None,
+        "funding_sources": [
+            _text(_kid(fs, "source")) for fs in _kids(_kid(closed, "fundingSources"), "fundingSource")
+            if _text(_kid(fs, "source"))
+        ],
+        "contributions": _named_amounts(_kid(closed, "contributions"), "contributor", "name", "amount"),
+        "clients": _named_amounts(_kid(closed, "clients"), "client", "name", "revenue"),
+        "intermediaries": _named_amounts(
+            _kid(closed, "intermediaries"), "intermediary", "name", "representationCosts"
+        ),
+    }
+    return out
+
+
+def _free_text(el: etree._Element | None, limit: int) -> str:
+    text = _text(el).replace("\r", "")
+    return "" if text.upper() in ("", "N/A", "NA", "NONE", "-") else text[:limit]
+
+
+def parse_profile_extras(ir: etree._Element) -> dict:
+    """Staff, memberships and dates that sit next to the money fields."""
+    members = _kid(ir, "members")
+    structure = _kid(ir, "structure")
+    try:
+        fte = float(_text(_kid(members, "membersFTE")))
+    except ValueError:
+        fte = None
+    return {
+        "registration_date": _text(_kid(ir, "registrationDate"))[:10] or None,
+        "last_update": _text(_kid(ir, "lastUpdateDate"))[:10] or None,
+        "staff_persons": _int(_text(_kid(members, "members"))),
+        "staff_fte": round(fte, 2) if fte is not None else None,
+        "member_of": _free_text(_kid(structure, "isMemberOf"), 600),
+        "has_members": _free_text(_kid(structure, "organisationMembers"), 600),
+        "intergroups": _free_text(_kid(ir, "interOrUnofficalGroupings"), 400),
+    }
+
+
 def parse_organizations(xml_path: Path) -> Iterator[dict]:
     parser = etree.XMLParser(recover=True, huge_tree=True)
     tree = etree.parse(str(xml_path), parser)
@@ -115,6 +219,8 @@ def parse_organizations(xml_path: Path) -> Iterator[dict]:
             "ep_accredited": ep_acc,
             "budget_max_eur": _budget_max(ir),
             "tags": tags,
+            "finance": parse_finance(ir),
+            **parse_profile_extras(ir),
             "register_url": (
                 f"https://transparency-register.europa.eu/search-register-or-update/"
                 f"organisation-detail_en?id={reg_id}"
