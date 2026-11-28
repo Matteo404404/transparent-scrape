@@ -52,3 +52,8 @@ def test_parse_appf_parties_xlsx() -> None:
     epp = next(r for r in payload["summary"] if r["abbreviation"] == "EPP")
     assert epp["contributions_legal_persons_eur"] == 1483572.25
     assert "EPP" in payload["party_details"]
+
+
+def test_appf_urls_use_moved_path() -> None:
+    for year in (2020, 2021, 2022, 2023, 2024, 2025, 2026):
+        assert appf.parties_xlsx_url(year).startswith("https://www.appf.europa.eu/telastatic/cmsdata/")

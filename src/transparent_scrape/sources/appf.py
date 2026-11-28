@@ -11,13 +11,21 @@ import openpyxl
 from transparent_scrape.core.http import download
 from transparent_scrape.core.storage import save_json
 
-# Known publication URLs (APPF cmsdata ids change per upload — override with --url)
+# Known publication URLs (APPF cmsdata ids change per upload — override with --url).
+# In 2026 the files moved from /cmsdata/ to /telastatic/cmsdata/. The 2023–2026 paths were
+# read from https://www.appf.europa.eu/en/donations-and-contributions on 2026-11-28; the
+# 2020–2022 paths assume the same move (not checked). 2025 and 2026 are "donations table"
+# files whose layout is not yet known to parse_parties_xlsx.
+# The APPF CDN answered HTTP 403 to non-browser clients on 2026-11-28.
+_APPF = "https://www.appf.europa.eu/telastatic/cmsdata"
 PARTIES_XLSX_URLS: dict[int, str] = {
-    2024: "https://www.appf.europa.eu/cmsdata/301299/2024%20PARTIES%20Contributions%20and%20Donations.xlsx",
-    2023: "https://www.appf.europa.eu/cmsdata/302877/2023%20PARTIES%20Contributions%20and%20Donations_redacted.xlsx",
-    2022: "https://www.appf.europa.eu/cmsdata/297603/European%20Political%20Parties%20Contributions%20and%20Donations%202022_Redacted.xlsx",
-    2021: "https://www.appf.europa.eu/cmsdata/297619/PARTIES%20Contributions%20and%20donations%20related%20to%20financial%20year%202021_Redacted.xlsx",
-    2020: "https://www.appf.europa.eu/cmsdata/297637/PARTIES%20Contributions%20and%20donations%20related%20to%20financial%20year%202020%20updated%202023-03-17_Redacted.xlsx",
+    2026: f"{_APPF}/311350/2026_PARTIES_Donations-table_2026-10-19.xlsx",
+    2025: f"{_APPF}/307111/2025%20PARTIES%20Donations%20table%20as%20of%202026-05-28.xlsx",
+    2024: f"{_APPF}/301299/2024%20PARTIES%20Contributions%20and%20Donations.xlsx",
+    2023: f"{_APPF}/302877/2023%20PARTIES%20Contributions%20and%20Donations_redacted.xlsx",
+    2022: f"{_APPF}/297603/European%20Political%20Parties%20Contributions%20and%20Donations%202022_Redacted.xlsx",
+    2021: f"{_APPF}/297619/PARTIES%20Contributions%20and%20donations%20related%20to%20financial%20year%202021_Redacted.xlsx",
+    2020: f"{_APPF}/297637/PARTIES%20Contributions%20and%20donations%20related%20to%20financial%20year%202020%20updated%202023-03-17_Redacted.xlsx",
 }
 
 DEFAULT_APPF_YEARS = [2020, 2021, 2022, 2023, 2024]
