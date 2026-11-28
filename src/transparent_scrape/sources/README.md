@@ -1,6 +1,6 @@
 # Source modules
 
-**Bundled EU pack** (`pack=eu` in `registry.py`). Custom sources for housing, markets, etc. usually live in **your repo**; see [../docs/GENERIC.md](../docs/GENERIC.md).
+**Bundled EU pack** (`pack=eu` in `registry.py`). Custom sources for housing, markets, etc. usually live in **your repo**; see [../docs/GENERIC.md](../../../docs/GENERIC.md).
 
 One Python file per public dataset. Each module should:
 
@@ -24,4 +24,4 @@ One Python file per public dataset. Each module should:
 | `parltrack.py` | Parltrack bulk dumps (ODbL) |
 | `epdb.py` | EPDB Council/EP vote API probe |
 
-Add new files here and register in `__init__.py`. See [../docs/EXTENDING.md](../docs/EXTENDING.md).
+Add new files here and register in `__init__.py`. See [../docs/EXTENDING.md](../../../docs/EXTENDING.md).
