@@ -2,6 +2,9 @@
 
 A Python toolkit and CLI (`tscrape`) to fetch, parse and store public datasets.
 
+![Architecture: the tscrape CLI or euparl fetch runs source modules that use the core library to download EU data into data/raw and parse it into data/parsed, which eu-parl-observatory reads](docs/diagram.png)
+*How it works, as of 17 Dec 2026. Source: [docs/diagram.html](docs/diagram.html).*
+
 It downloads pages and APIs with retries and rate limits, keeps a predictable `raw/` + `parsed/` tree and writes JSON. It has no website, no database and no editorial layer.
 
 It ships with an EU pack (Transparency Register, European Parliament MEP data, Commission meetings, europarty funding and more). That pack feeds [eu-parl-observatory](https://github.com/Matteo404404/eu-parl-observatory), whose site is at [matteo404404.github.io/eu-parl-observatory](https://matteo404404.github.io/eu-parl-observatory/). For other domains, import `transparent_scrape.core` and add your own modules; the EU code is optional. See [docs/GENERIC.md](docs/GENERIC.md).

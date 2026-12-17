@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How transparent-scrape works</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f1f0ec;
+      --color-ink: #111216;
+      --color-muted: #63646c;
+      --font-sans: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1280px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    h1 {
+      font-family: var(--font-sans);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+    .colophon {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--color-muted);
+      border-top: 1px solid rgba(17,18,22,0.14);
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+    }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>How transparent-scrape works</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 456" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="transparent-scrape-diagram-title transparent-scrape-diagram-desc">
+        <title id="transparent-scrape-diagram-title">How transparent-scrape works</title>
+        <desc id="transparent-scrape-diagram-desc">The tscrape CLI or euparl fetch runs source modules that use the core library to download public EU data into data/raw and parse it into data/parsed, which eu-parl-observatory reads to build its site.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#63646c"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2b3fff"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#1f2bb8"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#f1f0ec"/>
+<!-- zones -->
+<rect x="24" y="136" width="640" height="112" rx="8" fill="rgba(17,18,22,0.02)" stroke="rgba(17,18,22,0.10)" stroke-width="0.8"/>
+<rect x="36" y="140" width="108" height="12" rx="2" fill="#f1f0ec"/>
+<text x="90" y="149" fill="#5a5b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">TRANSPARENT-SCRAPE</text>
+<rect x="712" y="136" width="192" height="240" rx="8" fill="rgba(17,18,22,0.02)" stroke="rgba(17,18,22,0.10)" stroke-width="0.8"/>
+<rect x="724" y="140" width="104" height="12" rx="2" fill="#f1f0ec"/>
+<text x="776" y="149" fill="#5a5b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DATA ROOT (--OUT)</text>
+<!-- arrows (before nodes) -->
+<path d="M 560,104 V 168" fill="none" stroke="#1f2bb8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<path d="M 200,200 H 248" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 336,296 V 232" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 424,200 H 472" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 560,296 V 232" fill="none" stroke="#63646c" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+<path d="M 648,200 H 728" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 808,232 V 296" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path d="M 888,328 H 1032" fill="none" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<!-- arrow labels -->
+<rect x="568" y="130" width="76" height="12" rx="2" fill="#f1f0ec"/>
+<text x="606" y="139" fill="#1f2bb8" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">HTTP + RETRY</text>
+<rect x="344" y="258" width="68" height="12" rx="2" fill="#f1f0ec"/>
+<text x="378" y="267" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">RUN_SOURCES</text>
+<rect x="432" y="180" width="32" height="12" rx="2" fill="#f1f0ec"/>
+<text x="448" y="189" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">USES</text>
+<rect x="568" y="258" width="44" height="12" rx="2" fill="#f1f0ec"/>
+<text x="590" y="267" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">IMPORT</text>
+<rect x="672" y="180" width="32" height="12" rx="2" fill="#f1f0ec"/>
+<text x="688" y="189" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">SAVE</text>
+<rect x="816" y="258" width="36" height="12" rx="2" fill="#f1f0ec"/>
+<text x="834" y="267" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">PARSE</text>
+<rect x="922" y="308" width="76" height="12" rx="2" fill="#f1f0ec"/>
+<text x="960" y="317" fill="#5a5b63" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">READ PARSED/</text>
+<!-- nodes -->
+<rect x="472" y="40" width="176" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="472" y="40" width="176" height="64" rx="6" fill="rgba(17,18,22,0.03)" stroke="rgba(17,18,22,0.30)" stroke-width="1"/>
+<rect x="480" y="46" width="24" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.30)" stroke-width="0.8"/>
+<text x="492" y="55" fill="#5a5b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">SRC</text>
+<text x="560" y="78" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">EU publishers</text>
+<text x="560" y="93" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">registers · EP API · PDFs</text>
+<rect x="40" y="168" width="160" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="40" y="168" width="160" height="64" rx="6" fill="#ffffff" stroke="#111216" stroke-width="1"/>
+<rect x="48" y="174" width="24" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.40)" stroke-width="0.8"/>
+<text x="60" y="183" fill="#111216" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+<text x="120" y="206" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">tscrape CLI</text>
+<text x="120" y="221" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">run · postprocess · get</text>
+<rect x="248" y="168" width="176" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="248" y="168" width="176" height="64" rx="6" fill="rgba(43,63,255,0.08)" stroke="#2b3fff" stroke-width="1"/>
+<rect x="256" y="174" width="20" height="12" rx="2" fill="transparent" stroke="rgba(43,63,255,0.50)" stroke-width="0.8"/>
+<text x="266" y="183" fill="#2b3fff" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PY</text>
+<text x="336" y="206" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Source modules</text>
+<text x="336" y="221" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">sources/ · 14 in EU pack</text>
+<rect x="472" y="168" width="176" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="472" y="168" width="176" height="64" rx="6" fill="#ffffff" stroke="#111216" stroke-width="1"/>
+<rect x="480" y="174" width="20" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.40)" stroke-width="0.8"/>
+<text x="490" y="183" fill="#111216" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PY</text>
+<text x="560" y="206" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">core library</text>
+<text x="560" y="221" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">http · rate_limit · pdf</text>
+<rect x="248" y="296" width="176" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="248" y="296" width="176" height="64" rx="6" fill="rgba(17,18,22,0.03)" stroke="rgba(17,18,22,0.30)" stroke-width="1"/>
+<rect x="256" y="302" width="40" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.30)" stroke-width="0.8"/>
+<text x="276" y="311" fill="#5a5b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CALLER</text>
+<text x="336" y="334" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">euparl fetch</text>
+<text x="336" y="349" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">eu-parl-observatory</text>
+<rect x="472" y="296" width="176" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="472" y="296" width="176" height="64" rx="6" fill="rgba(17,18,22,0.02)" stroke="rgba(17,18,22,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="480" y="302" width="20" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.30)" stroke-width="0.8"/>
+<text x="490" y="311" fill="#5a5b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">PY</text>
+<text x="560" y="334" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">Your own module</text>
+<text x="560" y="349" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">other domains</text>
+<rect x="728" y="168" width="160" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="728" y="168" width="160" height="64" rx="6" fill="rgba(17,18,22,0.05)" stroke="#63646c" stroke-width="1"/>
+<rect x="736" y="174" width="28" height="12" rx="2" fill="transparent" stroke="rgba(99,100,108,0.50)" stroke-width="0.8"/>
+<text x="750" y="183" fill="#63646c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">DATA</text>
+<text x="808" y="206" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">data/raw/</text>
+<text x="808" y="221" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bytes as fetched</text>
+<rect x="728" y="296" width="160" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="728" y="296" width="160" height="64" rx="6" fill="rgba(17,18,22,0.05)" stroke="#63646c" stroke-width="1"/>
+<rect x="736" y="302" width="28" height="12" rx="2" fill="transparent" stroke="rgba(99,100,108,0.50)" stroke-width="0.8"/>
+<text x="750" y="311" fill="#63646c" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">JSON</text>
+<text x="808" y="334" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">data/parsed/</text>
+<text x="808" y="349" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">JSON + manifest.json</text>
+<rect x="1032" y="296" width="176" height="64" rx="6" fill="#f1f0ec"/>
+<rect x="1032" y="296" width="176" height="64" rx="6" fill="rgba(17,18,22,0.03)" stroke="rgba(17,18,22,0.30)" stroke-width="1"/>
+<rect x="1040" y="302" width="36" height="12" rx="2" fill="transparent" stroke="rgba(17,18,22,0.30)" stroke-width="0.8"/>
+<text x="1058" y="311" fill="#5a5b63" font-size="7" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">BUILD</text>
+<text x="1120" y="334" fill="#111216" font-size="12" font-weight="600" font-family="'Bricolage Grotesque', system-ui, sans-serif" text-anchor="middle">euparl build</text>
+<text x="1120" y="349" fill="#63646c" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">→ site/data → Pages</text>
+<line x1="40" y1="408" x2="1240" y2="408" stroke="rgba(17,18,22,0.10)" stroke-width="0.8"/>
+<text x="40" y="432" fill="#63646c" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.18em">LEGEND</text>
+<rect x="120" y="424" width="14" height="10" rx="2" fill="rgba(43,63,255,0.08)" stroke="#2b3fff" stroke-width="1"/>
+<text x="140" y="432" fill="#63646c" font-size="9" font-family="'Bricolage Grotesque', system-ui, sans-serif">Source modules</text>
+<rect x="244" y="424" width="14" height="10" rx="2" fill="#ffffff" stroke="#111216" stroke-width="1"/>
+<text x="264" y="432" fill="#63646c" font-size="9" font-family="'Bricolage Grotesque', system-ui, sans-serif">Code</text>
+<rect x="316" y="424" width="14" height="10" rx="2" fill="rgba(17,18,22,0.05)" stroke="#63646c" stroke-width="1"/>
+<text x="336" y="432" fill="#63646c" font-size="9" font-family="'Bricolage Grotesque', system-ui, sans-serif">Files</text>
+<rect x="392" y="424" width="14" height="10" rx="2" fill="rgba(17,18,22,0.02)" stroke="rgba(17,18,22,0.20)" stroke-width="1" stroke-dasharray="4,3"/>
+<text x="412" y="432" fill="#63646c" font-size="9" font-family="'Bricolage Grotesque', system-ui, sans-serif">Optional</text>
+<rect x="484" y="424" width="14" height="10" rx="2" fill="rgba(17,18,22,0.03)" stroke="rgba(17,18,22,0.30)" stroke-width="1"/>
+<text x="504" y="432" fill="#63646c" font-size="9" font-family="'Bricolage Grotesque', system-ui, sans-serif">Outside this repo</text>
+<line x1="624" y1="429" x2="648" y2="429" stroke="#63646c" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="654" y="432" fill="#63646c" font-size="9" font-family="'Bricolage Grotesque', system-ui, sans-serif">Call / data flow</text>
+<line x1="772" y1="429" x2="796" y2="429" stroke="#1f2bb8" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+<text x="802" y="432" fill="#63646c" font-size="9" font-family="'Bricolage Grotesque', system-ui, sans-serif">HTTP</text>
+      </svg>
+    </div>
+    <p class="colophon">Sources: README.md, docs/ARCHITECTURE.md, src/transparent_scrape/core/pipeline.py. State as of 17 Dec 2026.</p>
+  </div>
+</body>
+</html>
