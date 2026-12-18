@@ -21,6 +21,7 @@ from transparent_scrape.core.config import (
     LOBBY_ORG_XML,
     OPENSANCTIONS_EU_MEPS_CSV,
     PARLTRACK_DUMPS_PAGE,
+    PARLTRACK_MEPS_DUMP,
 )
 from transparent_scrape.core.http import USER_AGENT
 
@@ -35,6 +36,7 @@ class Check:
 
 
 REFUSED = "refuses scripted requests since 2026-11-28"
+PARLTRACK_DOWN = "listing page down (502) since 2026-11-30; dump files still served"
 CHECKS: tuple[Check, ...] = (
     Check("ep_api", f"{EP_API}/meps?parliamentary-term=10&format=application%2Fld%2Bjson&limit=1"),
     Check("lobby organisations", LOBBY_ORG_XML, redirects=True),
@@ -42,7 +44,8 @@ CHECKS: tuple[Check, ...] = (
     Check("ec_meetings", f"{EC_MEETINGS_BASE}?name=meetingscommissionrepresentatives2429"),
     Check("howtheyvote", HTV_VOTES_URL, redirects=True),
     Check("opensanctions", OPENSANCTIONS_EU_MEPS_CSV, redirects=True),
-    Check("parltrack", PARLTRACK_DUMPS_PAGE),
+    Check("parltrack", PARLTRACK_MEPS_DUMP),
+    Check("parltrack dumps page", PARLTRACK_DUMPS_PAGE, frozenset({200, 502}), PARLTRACK_DOWN),
     Check("wmm", "https://www.wheresmymep.eu/mep/101039"),
     Check("ep_declarations page", "https://www.europarl.europa.eu/meps/en/101039/PAOLO_BORCHIA/declarations", frozenset({200, 403}), REFUSED),
     Check("ep_meetings", "https://www.europarl.europa.eu/meps/standalone-views/en/loadmore-meetings?meetingType=PAST&memberId=101039&termId=10&page=0&pageSize=10", frozenset({200, 403}), REFUSED),
@@ -67,7 +70,7 @@ def run_checks(checks: tuple[Check, ...] = CHECKS, client: httpx.Client | None =
             row["moved"] = not c.redirects and bool(row["final_url"]) and row["final_url"] != c.url.split("?")[0]
             row["ok"] = row["status"] in c.expected
             if c.note and row["status"] == 200:
-                row["note"] = "now answers scripted requests"
+                row["note"] = "answers again (200)"
             rows.append(row)
     finally:
         if own:

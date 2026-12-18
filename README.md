@@ -117,7 +117,7 @@ data/
 - Criminal allegations or editorial scoring (EU observatory adds curation downstream)
 - Guaranteed completeness or a production database
 
-Known issues (checked 2026-11-28): the APPF files and the EP MEP pages answer HTTP 403 to scripted requests. `tscrape appf fetch` and `tscrape ep-meetings fetch` stop with that error; files saved by hand can be read with `tscrape appf import` and `tscrape ep-meetings import`. `tscrape sources check` (weekly in CI) reports sources that fail or move.
+Known issues (checked 2026-11-28): the APPF files and the EP MEP pages answer HTTP 403 to scripted requests. `tscrape appf fetch` and `tscrape ep-meetings fetch` stop with that error; files saved by hand can be read with `tscrape appf import` and `tscrape ep-meetings import`. Since 2026-11-30 the Parltrack dumps listing page answers 502, so `tscrape parltrack status` fails; the dump files, and with them `tscrape parltrack meps`, still work. `tscrape sources check` (weekly in CI) reports sources that fail or move.
 
 ## Tests
 

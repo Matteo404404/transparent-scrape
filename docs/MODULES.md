@@ -151,6 +151,8 @@ Current-term (since 2024-07-16) turnout and group loyalty per MEP. Turnout = vot
 
 Requires `zstd` on PATH for MEP index decompress.
 
+Since 2026-11-30 the dumps listing page answers 502: `status` fails, `meps` still downloads the dump file.
+
 ---
 
 ## `epdb` — EPDB vote API probe
